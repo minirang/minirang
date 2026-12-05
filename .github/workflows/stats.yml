@@ -1,7 +1,7 @@
 name: Update GitHub-Stats SVG
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -9,8 +9,36 @@ jobs:
   stats:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - run: curl -s "https://github-readme-stats.vercel.app/api?username=minirang&show_icons=true&theme=dark" > stats.svg
+      - uses: actions/checkout@v4
+      - name: Fetch stats SVG (with fallback)
+        run: |
+          # 올바른 SVG인지 검사: HTTP 200 + <svg 태그 존재 + 에러 문구 없음
+          is_valid_svg() {
+            local file="$1" code="$2"
+            [ "$code" = "200" ] || return 1
+            [ -s "$file" ] || return 1
+            grep -q "<svg" "$file" || return 1
+            ! grep -qiE "DEPLOYMENT_PAUSED|deployment is currently unavailable|Something went wrong|rate limit|<html" "$file"
+          }
+
+          PRIMARY="https://github-readme-stats.vercel.app/api?username=minirang&show_icons=true&theme=dark"
+          FALLBACK="https://githubcard.com/minirang.svg?d=LI_J9zqNYb7u"
+
+          code=$(curl -sL -m 30 -o primary.svg -w "%{http_code}" "$PRIMARY" || true)
+          if is_valid_svg primary.svg "$code"; then
+            echo "Primary OK"
+            mv primary.svg stats.svg
+          else
+            echo "Primary failed (HTTP $code), trying fallback"
+            code=$(curl -sL -m 30 -o fallback.svg -w "%{http_code}" "$FALLBACK" || true)
+            if is_valid_svg fallback.svg "$code"; then
+              echo "Fallback OK"
+              mv fallback.svg stats.svg
+            else
+              echo "Fallback also failed (HTTP $code), keeping existing stats.svg"
+            fi
+          fi
+          rm -f primary.svg fallback.svg
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
