@@ -9,7 +9,7 @@
         aria-labelledby="descId"
       >
         <title id="titleId">김민성 (서울민트초코)'s GitHub Stats, Rank: A-</title>
-        <desc id="descId">Total Stars Earned: 123, Total Commits  (last year) : 1762, Total PRs: 67, Total Issues: 6, Contributed to (last year): 30</desc>
+        <desc id="descId">Total Stars Earned: 123, Total Commits  (last year) : 1766, Total PRs: 67, Total Issues: 6, Contributed to (last year): 30</desc>
         <style>
           .header {
             font: 600 18px 'Segoe UI', Ubuntu, Sans-Serif;
@@ -73,7 +73,7 @@
         stroke-dashoffset: 251.32741228718345;
       }
       to {
-        stroke-dashoffset: 67.28553095520778;
+        stroke-dashoffset: 67.28219775830735;
       }
     }
   
